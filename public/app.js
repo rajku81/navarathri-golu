@@ -483,8 +483,10 @@
       });
     } else more.hidden = true;
     sec.hidden = false;
-    $("#heroUpdateBtn").hidden = false;
-    $("#navUpdate").hidden = false;
+    const heroUpdateBtn = $("#heroUpdateBtn");
+    if (heroUpdateBtn) heroUpdateBtn.hidden = false;
+    const navUpdate = $("#navUpdate");
+    if (navUpdate) navUpdate.hidden = false;
   }
 
   /* ---------------- music night ---------------- */
@@ -549,7 +551,8 @@
     }
     if (CONCERT.albumUrl) { const al = $("#concertAlbum"); al.href = CONCERT.albumUrl; al.hidden = false; }
     sec.hidden = false;
-    $("#navConcert").hidden = false;
+    const navConcert = $("#navConcert");
+    if (navConcert) navConcert.hidden = false;
   }
 
   /* ---------------- meet archana ---------------- */
@@ -803,14 +806,19 @@
 
   /* ---------------- nav + reveal ---------------- */
   const nav = $("#topnav"), hero = $("#hero");
-  new IntersectionObserver(([en]) => nav.classList.toggle("is-visible", !en.isIntersecting), { threshold: 0.35 }).observe(hero);
-  const navLinks = $$(".topnav__links a");
-  const sectionObs = new IntersectionObserver((ents) => {
-    ents.forEach((en) => {
-      if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${en.target.id}`));
+  if (nav && hero) {
+    new IntersectionObserver(([en]) => nav.classList.toggle("is-visible", !en.isIntersecting), { threshold: 0.35 }).observe(hero);
+    const navLinks = $$(".topnav__links a");
+    const sectionObs = new IntersectionObserver((ents) => {
+      ents.forEach((en) => {
+        if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${en.target.id}`));
+      });
+    }, { rootMargin: "-50% 0px -50% 0px" });
+    ["update", "concert", "blog", "archana", "posts", "golu", "recipes", "years"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) sectionObs.observe(el);
     });
-  }, { rootMargin: "-50% 0px -50% 0px" });
-  ["update", "concert", "blog", "archana", "posts", "golu", "recipes", "years"].forEach((id) => sectionObs.observe(document.getElementById(id)));
+  }
 
   observeReveals();
 
