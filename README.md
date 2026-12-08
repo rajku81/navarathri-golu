@@ -36,7 +36,8 @@ Raj or Archana can add a post any time of year from **https://app.pagescms.org**
 |---|---|
 | `content/blog-2012.json` | Archana's 2012 Navarathri note, word for word. Shown at `/blog/2012`. |
 | `content/stories/` | Archana's eight doll stories. Each file is a page at `/stories/{name}`. |
-| `content/years/` | Photo list for each year. Each year is a page at `/golu/{year}`. |
+| `content/years/` | Photo list for each year. The Photos page shows them in the year gallery. |
+| `content/photos.json` | Empty `lightroom` field. Paste a shared-album URL there later; the year gallery stays as it is. |
 | `content/posts/` | Year-round notes (Markdown, edited in Pages CMS). A published post is added to `/stories` and to the home carousel. |
 | `content/recipes/` | Raj's recipes. Each file becomes a page at `/recipes/{name}`. `lightroom` is where a Lightroom shared-album link goes later; photo files stay out of the repo. |
 | `media/` | All photos |
