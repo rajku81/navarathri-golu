@@ -9,7 +9,8 @@ import yaml from "js-yaml";
 import { marked } from "marked";
 import { fileURLToPath } from "node:url";
 import { SITE, SHARE_IMAGE, header, footer, documentPage, safeJson } from "./chrome.mjs";
-import { HOME_TITLE, HOME_DESC, HASH_REDIRECT, landingHtml, recipesIndexHtml, aboutHtml, storiesIndexHtml, storyHtml, storyDescription } from "./pages.mjs";
+import { HOME_TITLE, HOME_DESC, HASH_REDIRECT, landingHtml, recipesIndexHtml, aboutHtml, storyHtml, storyDescription } from "./pages.mjs";
+import { dollStoryHtml, dollStoriesIndexHtml, blog2012Html, goluIndexHtml, yearHtml, updateHtml, concertHtml, homeSlides, carouselHtml, thisYearHtml, firstSentence } from "./exhibit.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -295,17 +296,19 @@ function applyChrome(filePath, opts) {
   fs.writeFileSync(filePath, html);
 }
 
-const goluFile = path.join(dist, "golu.html");
-const goluHtml = fs.readFileSync(goluFile, "utf8")
-  .replace("<!-- SITE_HEADER -->", header({ active: "golu", skipHref: "#hero", skipLabel: "Skip to content" }, recipes))
-  .replace("<!-- SITE_FOOTER -->", footer({ active: "golu" }, recipes));
-fs.mkdirSync(path.join(dist, "golu"), { recursive: true });
-fs.writeFileSync(path.join(dist, "golu", "index.html"), goluHtml);
-fs.rmSync(goluFile);
+const copiedGolu = path.join(dist, "golu.html");
+if (fs.existsSync(copiedGolu)) fs.rmSync(copiedGolu);
 
 applyChrome(path.join(dist, "testimonials.html"), { active: "testimonials", skipHref: "#main" });
 
-const pageCtx = { recipes, posts, archana, intro: recipesIntro };
+const years = Object.keys(photos).sort((a, b) => Number(b) - Number(a)).map((year) => ({ year, photos: photos[year] }));
+const slides = homeSlides({ archana, blog, update, concert, posts });
+const pageCtx = {
+  recipes, posts, archana,
+  carousel: carouselHtml(slides),
+  thisYear: thisYearHtml(update, concert),
+  dollStories: stories
+};
 fs.writeFileSync(path.join(dist, "index.html"), documentPage({
   title: HOME_TITLE,
   description: HOME_DESC,
@@ -319,7 +322,8 @@ fs.writeFileSync(path.join(dist, "index.html"), documentPage({
     url: SITE + "/",
     description: HOME_DESC
   }),
-  body: landingHtml(pageCtx)
+  body: landingHtml(pageCtx),
+  foot: `<script src="/carousel.js"></script>`
 }, recipes));
 
 const recipeNames = recipes.map((r) => r.title.replace(/\s*\([^)]*\)\s*$/, "")).join(", ");
@@ -356,17 +360,117 @@ fs.writeFileSync(path.join(dist, "about", "index.html"), documentPage({
   body: aboutHtml(archana)
 }, recipes));
 
-const storiesDesc = posts.length
-  ? `Stories from our house. Latest: ${posts[0].title}.`
-  : "Stories from our house, through the year. The first one is on its way.";
+const storyNames = stories.map((s) => s.title).join(", ");
 fs.mkdirSync(path.join(dist, "stories"), { recursive: true });
 fs.writeFileSync(path.join(dist, "stories", "index.html"), documentPage({
   title: "Stories · Golu & Sweets",
-  description: storiesDesc,
+  description: `Stories by Archana: ${storyNames}.`,
   path: "/stories",
   active: "stories",
-  body: storiesIndexHtml(posts)
+  jsonLd: safeJson({
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Stories",
+    itemListElement: stories.map((s, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: s.title,
+      url: `${SITE}/stories/${s.slug}`
+    }))
+  }),
+  body: dollStoriesIndexHtml(stories)
 }, recipes));
+
+for (const story of stories) {
+  const dir = path.join(dist, "stories", story.slug);
+  fs.mkdirSync(dir, { recursive: true });
+  const lead = firstSentence([...(story.intro || []), ...(story.body || [])].find(Boolean) || story.title);
+  const image = story.doll || story.card;
+  fs.writeFileSync(path.join(dir, "index.html"), documentPage({
+    title: `${story.title} · Golu & Sweets`,
+    description: lead,
+    path: `/stories/${story.slug}`,
+    active: "stories",
+    image: image ? SITE + image : undefined,
+    jsonLd: safeJson({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: story.title,
+      author: { "@type": "Person", name: "Archana Rajkumar" },
+      url: `${SITE}/stories/${story.slug}`
+    }),
+    body: dollStoryHtml(story),
+    foot: `<script src="/gallery.js"></script>`
+  }, recipes));
+}
+
+fs.mkdirSync(path.join(dist, "blog", "2012"), { recursive: true });
+const blogLead = firstSentence(((blog.blocks || []).find((b) => b.type === "p") || {}).text || blog.title);
+fs.writeFileSync(path.join(dist, "blog", "2012", "index.html"), documentPage({
+  title: `${blog.title} · 2012 · Golu & Sweets`,
+  description: blogLead,
+  path: "/blog/2012",
+  active: "golu",
+  image: SITE + "/media/2012/golu-2012-1.jpg",
+  jsonLd: safeJson({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: blog.title,
+    datePublished: "2012",
+    author: { "@type": "Person", name: "Archana Rajkumar" },
+    url: `${SITE}/blog/2012`
+  }),
+  body: blog2012Html(blog),
+  foot: `<script src="/gallery.js"></script>`
+}, recipes));
+
+fs.mkdirSync(path.join(dist, "golu"), { recursive: true });
+fs.writeFileSync(path.join(dist, "golu", "index.html"), documentPage({
+  title: "Golu · Golu & Sweets",
+  description: "Photographs of our Navarathri golu in Columbus, Indiana, year by year since 2005.",
+  path: "/golu",
+  active: "golu",
+  body: goluIndexHtml({ years, festival })
+}, recipes));
+
+for (const y of years) {
+  const dir = path.join(dist, "golu", y.year);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), documentPage({
+    title: `Golu ${y.year} · Golu & Sweets`,
+    description: `Photographs from our ${y.year} Navarathri golu.`,
+    path: `/golu/${y.year}`,
+    active: "golu",
+    image: SITE + y.photos[0].src,
+    body: yearHtml(y.year, y.photos),
+    foot: `<script src="/gallery.js"></script>`
+  }, recipes));
+}
+
+if (update && (update.paragraphs || []).length) {
+  fs.mkdirSync(path.join(dist, "golu", "2026-update"), { recursive: true });
+  fs.writeFileSync(path.join(dist, "golu", "2026-update", "index.html"), documentPage({
+    title: `${update.title} · Golu & Sweets`,
+    description: firstSentence(update.paragraphs[0]),
+    path: "/golu/2026-update",
+    active: "golu",
+    image: update.photos && update.photos[0] ? SITE + update.photos[0].image : undefined,
+    body: updateHtml(update),
+    foot: `<script src="/gallery.js"></script>`
+  }, recipes));
+}
+
+if (concert && concert.title) {
+  fs.mkdirSync(path.join(dist, "golu", "music-night"), { recursive: true });
+  fs.writeFileSync(path.join(dist, "golu", "music-night", "index.html"), documentPage({
+    title: `${concert.title} · Golu & Sweets`,
+    description: concert.subtitle || concert.title,
+    path: "/golu/music-night",
+    active: "golu",
+    body: concertHtml(concert),
+    foot: `<script src="/gallery.js"></script>`
+  }, recipes));
+}
 
 for (const post of posts) {
   const dir = path.join(dist, "stories", post.slug);
@@ -395,9 +499,14 @@ for (const post of posts) {
 const urls = [
   "/",
   "/golu",
+  ...years.map((y) => `/golu/${y.year}`),
+  "/golu/2026-update",
+  "/golu/music-night",
+  "/blog/2012",
   "/recipes",
   ...recipes.map((r) => `/recipes/${r.slug}`),
   "/stories",
+  ...stories.map((s) => `/stories/${s.slug}`),
   ...posts.map((p) => `/stories/${p.slug}`),
   "/about",
   "/testimonials"

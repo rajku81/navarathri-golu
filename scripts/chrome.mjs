@@ -31,6 +31,7 @@ const NAV = [
   ["golu", "/golu", "Golu"],
   ["recipes", "/recipes", "Recipes"],
   ["stories", "/stories", "Stories"],
+  ["testimonials", "/testimonials", "Testimonials"],
   ["about", "/about", "About"]
 ];
 
@@ -78,10 +79,7 @@ export function header(opts, recipes) {
 
 export function footer(opts, recipes) {
   const { active = "", recipeSlug = "" } = opts || {};
-  const links = [
-    ...NAV.map(([key, href, label]) => `<li><a href="${href}"${mark(active, key, recipeSlug)}>${label}</a></li>`),
-    `<li><a href="/testimonials"${mark(active, "testimonials", recipeSlug)}>Testimonials</a></li>`
-  ].join("");
+  const links = NAV.map(([key, href, label]) => `<li><a href="${href}"${mark(active, key, recipeSlug)}>${label}</a></li>`).join("");
   // recipes is unused in the footer list; kept so callers can pass the same args as header().
   void recipes;
   return `<footer class="site-footer">
