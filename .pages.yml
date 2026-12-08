@@ -238,6 +238,9 @@ content:
         type: image
         options:
           path: media/recipes
+      - name: lightroom
+        label: Lightroom shared-album URL (leave empty until the album is ready — paste the link here later; do not upload photo files)
+        type: string
       - name: lead
         label: Lead line (optional, shown in italics above the story)
         type: text

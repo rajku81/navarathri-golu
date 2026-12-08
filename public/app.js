@@ -389,13 +389,23 @@
     lightbox.open([{ src: s.card, alt: `Archana’s original card — ${s.title}` }], 0);
   });
 
+  const scrollToRecipeFromHash = (behavior) => {
+    const m = location.hash.match(/^#recipe-([\w-]+)$/);
+    if (!m) return;
+    const card = document.getElementById(`recipe-${m[1]}`);
+    if (card) card.scrollIntoView({ behavior: behavior || "auto", block: "start" });
+  };
   const routeFromHash = () => {
     const m = location.hash.match(/^#(story|post)\/([\w-]+)/);
     if (m) openItem(m[1], m[2]);
-    else closeStory(true);
+    else {
+      closeStory(true);
+      scrollToRecipeFromHash();
+    }
   };
   window.addEventListener("hashchange", routeFromHash);
   window.addEventListener("popstate", routeFromHash);
+  window.addEventListener("load", () => scrollToRecipeFromHash("auto"));
 
   /* ---------------- read aloud ---------------- */
   const listenBtn = $("#readerListen");
@@ -656,7 +666,7 @@
       set(!!saved[b.dataset.k]);
       b.addEventListener("click", () => { saved[b.dataset.k] = !saved[b.dataset.k]; set(saved[b.dataset.k]); save(); });
     });
-    card.insertAdjacentHTML("beforeend", `<a class="recipe__back" href="#recipeMenu">↑ Back to the menu</a>`);
+    card.insertAdjacentHTML("beforeend", `<p class="recipe__links"><a class="recipe__page" href="/recipes/${r.slug}">Open the full page</a><a class="recipe__back" href="#recipeMenu">↑ Back to the menu</a></p>`);
     $(".recipe__back", card).addEventListener("click", (e) => {
       e.preventDefault();
       $("#recipeMenu").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -805,4 +815,11 @@
   observeReveals();
 
   routeFromHash();
+  // Recipe cards are drawn by this script, and photos above them can load
+  // afterwards and push the card down. Re-align once those photos arrive.
+  if (/^#recipe-/.test(location.hash)) {
+    document.querySelectorAll("img").forEach((img) => {
+      if (!img.complete) img.addEventListener("load", () => scrollToRecipeFromHash("auto"), { once: true });
+    });
+  }
 })();

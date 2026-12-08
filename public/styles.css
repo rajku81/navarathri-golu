@@ -852,11 +852,14 @@ body.no-scroll { overflow: hidden; }
 .menu-card__foot { margin: 14px 0 0; font-family: var(--f-head); font-style: italic; font-size: 15px; color: var(--muted); }
 .recipe { scroll-margin-top: 72px; }
 .recipe.is-flash { animation: flash 1.4s ease; }
-.recipe__back {
-  display: block; padding: 14px 20px 18px; text-align: center; border-top: 1px solid var(--line);
-  font-family: var(--f-head); font-weight: 600; font-size: 17px; color: var(--maroon); text-decoration: none;
+.recipe__links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px;
+  margin: 0; padding: 16px 20px 20px; border-top: 1px solid var(--line); text-align: center;
 }
-.recipe__back:hover { color: var(--kumkum); }
+.recipe__page, .recipe__back {
+  font-family: var(--f-head); font-weight: 600; font-size: 18px; color: var(--maroon); text-decoration: none;
+}
+.recipe__page:hover, .recipe__back:hover { color: var(--kumkum); }
 @media (min-width: 820px) { .menu-card__frame { padding: 36px 40px 26px; } }
 
 /* hero dates panel: rows, colour of the day, playlist */

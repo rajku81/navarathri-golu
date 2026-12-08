@@ -15,6 +15,21 @@ Our family's Navarathri and Golu website. All writing is Archana's.
 iPhone photos are shrunk automatically after upload (and HEIC photos are converted to JPEG),
 so you can upload straight from the camera roll.
 
+## Year-round posts
+
+Raj or Archana can add a post any time of year from **https://app.pagescms.org**. It does not have to be Navarathri.
+
+1. Sign in with GitHub and open this site.
+2. Choose **Blog posts**, then **Add entry**.
+3. Fill in:
+   - **Title** — the headline
+   - **Date** — the day the post should show
+   - **Cover** — the photo at the top
+   - **Body** — the writing
+4. Press **Save**. The website updates by itself in about a minute.
+
+**More photos** is optional. Turn on **Draft** to keep a post off the site until it is ready. A post appears on the home page only after it is saved and it is not a draft.
+
 ## How it fits together
 
 | Folder | What's in it |
@@ -22,7 +37,8 @@ so you can upload straight from the camera roll.
 | `content/blog-2012.json` | Archana's 2012 Navarathri post (landing page), word for word |
 | `content/stories/` | Archana's Golu doll story cards, word for word |
 | `content/years/` | Photo list for each year (the carousel) |
-| `content/posts/` | Blog posts (Markdown) |
+| `content/posts/` | Year-round blog posts (Markdown, edited in Pages CMS) |
+| `content/recipes/` | Raj's recipes. Each file becomes a page at `/recipes/{name}`. `lightroom` is where a Lightroom shared-album link goes later; photo files stay out of the repo. |
 | `media/` | All photos |
 | `public/` | Page design: `index.html`, `styles.css`, `app.js` |
 | `scripts/build.mjs` | Builds the site into `dist/` (Vercel runs this) |

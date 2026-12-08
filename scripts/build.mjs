@@ -124,4 +124,211 @@ const json = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 fs.writeFileSync(path.join(dist, "data.js"),
   `window.BLOG=${json(blog)};\nwindow.STORIES=${json(stories)};\nwindow.PHOTOS=${json(photos)};\nwindow.POSTS=${json(posts)};\nwindow.FESTIVAL=${json(festival)};\nwindow.ARCHANA=${json(archana)};\nwindow.RECIPES=${json(recipes)};\nwindow.RECIPES_INTRO=${json(recipesIntro)};\nwindow.TESTIMONIALS=${json(testimonials)};\nwindow.CONCERT=${json(concert)};\nwindow.UPDATE=${json(update && update.show !== false ? (({ asideDraft, ...u }) => u)(update) : null)};\n`);
 
+// ---- recipe pages, robots.txt, sitemap.xml ----
+const SITE = "https://www.goluandsweets.com";
+const SHARE_IMAGE = "/media/2026/img-0082.jpg";
+
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const blurb = (r) => {
+  const src = String(r.lead || (r.story && r.story[0]) || r.title).replace(/\s+/g, " ").trim();
+  if (src.length <= 155) return src;
+  const cut = src.slice(0, 155);
+  const sp = cut.lastIndexOf(" ");
+  return (sp > 80 ? cut.slice(0, sp) : cut).replace(/[.,;:\s]+$/, "") + "…";
+};
+const shortName = (t) => String(t).replace(/\s*\([^)]*\)\s*$/, "");
+const ingredientParts = (line) => {
+  const m = String(line).match(/^(.*?)\s*\(([^)]*)\)\s+([\s\S]+)$/);
+  return m ? { volume: m[1].trim(), metric: m[2].trim(), name: m[3].trim() } : null;
+};
+const absolute = (src) => {
+  if (!src) return "";
+  if (/^https?:\/\//i.test(src)) return src;
+  return SITE + (src.startsWith("/") ? src : `/${src}`);
+};
+
+const icon = (path) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+const ICON_PRINT = icon(`<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>`);
+const ICON_WA = icon(`<path d="M5 19l1.2-3.4A8 8 0 1 1 8.4 18.2L5 19z"/><path d="M9 10.2c.2 1.6 1.8 3.2 3.4 3.6"/>`);
+const ICON_SHARE = icon(`<circle cx="18" cy="5" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M8 11.2l8-5.1M8 12.8l8 5.1"/>`);
+
+function recipeJsonLd(r, url) {
+  const n = r.nutrition || {};
+  const nutrition = { "@type": "NutritionInformation", servingSize: "100 g" };
+  if (n.calories) nutrition.calories = n.calories;
+  if (n.protein) nutrition.proteinContent = n.protein;
+  if (n.carbs) nutrition.carbohydrateContent = n.carbs;
+  if (n.fat) nutrition.fatContent = n.fat;
+  if (n.fiber) nutrition.fiberContent = n.fiber;
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    name: r.title,
+    author: { "@type": "Person", name: "Raj Subramanian" },
+    description: blurb(r),
+    url,
+    recipeIngredient: r.ingredients,
+    recipeInstructions: r.steps.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
+    nutrition
+  };
+  if (r.titleTamil) data.alternateName = r.titleTamil;
+  if (n.yield) data.recipeYield = n.yield;
+  return data;
+}
+
+function recipePage(r, all) {
+  const url = `${SITE}/recipes/${r.slug}`;
+  const titleParts = String(r.title).match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  const h1 = titleParts
+    ? `${esc(titleParts[1])} <span class="rp-aka">(${esc(titleParts[2])})</span>`
+    : esc(r.title);
+  const description = blurb(r);
+  const shareText = `${r.title}\n${url}`;
+  const shareTextAttr = esc(shareText).replace(/\n/g, "&#10;");
+  const wa = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  const image = absolute(r.photo || SHARE_IMAGE);
+  const n = r.nutrition || {};
+  const facts = [["Calories", n.calories], ["Protein", n.protein], ["Carbs", n.carbs], ["Fat", n.fat], ["Fiber", n.fiber]].filter(([, v]) => v);
+  const album = typeof r.lightroom === "string" && /^https?:\/\//i.test(r.lightroom.trim()) ? r.lightroom.trim() : "";
+  for (const line of r.ingredients) {
+    if (!ingredientParts(line)) console.warn(`  ${r.slug}: ingredient has no volume (amount) form: ${line}`);
+  }
+  const ingredients = r.ingredients.map((line) => {
+    const p = ingredientParts(line);
+    if (!p) return `<li><span class="rp-plain">${esc(line)}</span></li>`;
+    return `<li><span><span class="rp-vol">${esc(p.volume)}</span><span class="rp-met">${esc(p.metric)}</span></span><span class="rp-name">${esc(p.name)}</span></li>`;
+  }).join("");
+  const steps = r.steps.map((step, i) => `<li><span class="rp-num">${i + 1}</span><p>${esc(step)}</p></li>`).join("");
+  const others = all.filter((o) => o.slug !== r.slug);
+  const headLinks = `
+  <link rel="canonical" href="${url}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:title" content="${esc(r.title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:image" content="${esc(image)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(r.title)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${esc(image)}">`;
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(r.title)} · Our Golu</title>
+  <meta name="description" content="${esc(description)}">
+  <meta name="author" content="Raj Subramanian">
+  ${headLinks}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Spectral:ital,wght@0,400;0,600;1,400&family=Yeseva+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/recipe.css">
+  <script type="application/ld+json">${json(recipeJsonLd(r, url))}</script>
+</head>
+<body class="page-recipe">
+  <a class="rp-skip" href="#recipe">Skip to recipe</a>
+  <nav class="topnav is-visible" aria-label="Sections">
+    <a href="/" class="topnav__home">Navarathri</a>
+    <div class="topnav__links topnav__links--full">
+      <a href="/#blog">Archana’s Blog</a>
+      <a href="/#golu">Golu Stories</a>
+      <a href="/#recipes" class="is-active">Recipes</a>
+      <a href="/#years">Through the Years</a>
+      <a href="/testimonials">Testimonials</a>
+    </div>
+    <div class="topnav__links topnav__links--short">
+      <a href="/#golu">Golu</a>
+      <a href="/#recipes" class="is-active">Recipes</a>
+      <a href="/testimonials">Testimonials</a>
+    </div>
+  </nav>
+
+  <header class="rp-banner">
+    <p class="eyebrow">Raj’s sweet kitchen</p>
+    <h1>${h1}</h1>
+    ${r.titleTamil ? `<p class="rp-tamil" lang="ta">${esc(r.titleTamil)}</p>` : ""}
+    <p class="rp-byline">A recipe by Raj Subramanian</p>
+  </header>
+
+  <main class="rp-main">
+    <div class="rp-toolbar" role="group" aria-label="Share or print this recipe">
+      <button type="button" class="rp-action" id="rpPrint">${ICON_PRINT} Print</button>
+      <a class="rp-action rp-action--wa" href="${wa}" target="_blank" rel="noopener noreferrer">${ICON_WA} WhatsApp</a>
+      <button type="button" class="rp-action rp-action--share" id="rpShare" hidden data-title="${esc(r.title)}" data-text="${shareTextAttr}" data-url="${url}">${ICON_SHARE} Share</button>
+    </div>
+
+    <article class="rp-sheet rp" id="recipe">
+      ${r.photo ? `<img class="rp-photo" src="${esc(r.photo)}" alt="${esc(r.title)}">` : "<!-- lightroom: paste a Lightroom shared-album URL into the lightroom field of this recipe's JSON. Photo files stay out of the repo. -->"}
+      ${album ? `<p class="rp-album"><a href="${esc(album)}" target="_blank" rel="noopener noreferrer">Photographs in the Lightroom album</a></p>` : ""}
+      ${r.lead ? `<p class="rp-lead">${esc(r.lead)}</p>` : ""}
+      ${r.story.length ? `<div class="rp-story">${r.story.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+      <p class="rp-rule" aria-hidden="true"><span>✦</span></p>
+      <div class="rp-layout">
+        <section class="rp-ings" aria-labelledby="ings-${esc(r.slug)}">
+          <h2 id="ings-${esc(r.slug)}">${esc(r.ingredientsTitle || "What you need")}</h2>
+          <ul>${ingredients}</ul>
+        </section>
+        <section class="rp-steps" aria-labelledby="steps-${esc(r.slug)}">
+          <h2 id="steps-${esc(r.slug)}">${esc(r.stepsTitle || "How I make it")}</h2>
+          <ol>${steps}</ol>
+          ${r.tip ? `<aside class="rp-tip"><p class="rp-tip-label">${esc(r.tipLabel || "Tip")}</p><p>${esc(r.tip)}</p></aside>` : ""}
+          ${r.closing ? `<p class="rp-closing">${esc(r.closing)}</p>` : ""}
+        </section>
+      </div>
+      ${facts.length || n.yield ? `<section class="rp-nutrition" aria-labelledby="nutri-${esc(r.slug)}">
+        <h2 id="nutri-${esc(r.slug)}">${esc(n.basis || "Nutrition")}</h2>
+        ${facts.length ? `<dl class="rp-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+        ${n.yield ? `<p class="rp-yield">${esc(n.yield)}</p>` : ""}
+      </section>` : ""}
+      <p class="rp-print-url">${esc(url.replace(/^https:\/\//, ""))}</p>
+    </article>
+
+    <nav class="rp-more" aria-label="More recipes">
+      <p><a href="/#recipe-${esc(r.slug)}">On the home page</a> · <a href="/#recipes">All recipes</a></p>
+      ${others.length ? `<ul class="rp-also">${others.map((o) => `<li><a href="/recipes/${esc(o.slug)}">${esc(shortName(o.title))}</a></li>`).join("")}</ul>` : ""}
+    </nav>
+  </main>
+
+  <footer class="footer">
+    <p>Recipes by Raj Subramanian · <a href="/">Navarathri · Our Golu</a></p>
+  </footer>
+  <script>
+    (function () {
+      var printBtn = document.getElementById("rpPrint");
+      if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+      var shareBtn = document.getElementById("rpShare");
+      if (!shareBtn || !navigator.share) return;
+      shareBtn.hidden = false;
+      shareBtn.addEventListener("click", function () {
+        navigator.share({
+          title: shareBtn.getAttribute("data-title"),
+          text: shareBtn.getAttribute("data-text"),
+          url: shareBtn.getAttribute("data-url")
+        }).catch(function () {});
+      });
+    })();
+  </script>
+</body>
+</html>
+`;
+}
+
+for (const r of recipes) {
+  const dir = path.join(dist, "recipes", r.slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), recipePage(r, recipes));
+}
+
+const urls = ["/", "/testimonials", ...recipes.map((r) => `/recipes/${r.slug}`)];
+fs.writeFileSync(path.join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
+
 console.log(`Built: ${stories.length} stories, ${recipes.length} recipes, ${testimonials.length} testimonials, ${Object.keys(photos).length} photo years, ${posts.length} posts`);
+console.log(`Recipe pages: ${recipes.map((r) => "/recipes/" + r.slug).join(", ")}`);
+
