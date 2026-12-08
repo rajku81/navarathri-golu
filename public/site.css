@@ -415,16 +415,30 @@ body.site .hero {
   text-decoration: none;
   cursor: pointer;
 }
-.site-btn--solid {
+/* body.site a { color: inherit } is more specific than a single class,
+   so filled links have to set color on a selector that wins. */
+body.site a.site-btn--solid,
+body.site a.site-btn--solid:hover,
+body.site a.site-btn--solid:focus-visible {
   background: var(--site-maroon);
   color: #fbf7f1;
 }
-.site-btn--solid:hover { background: var(--site-deep); }
-.site-btn--line {
+body.site a.site-btn--solid:hover,
+body.site a.site-btn--solid:focus-visible {
+  background: var(--site-deep);
+  color: #fbf7f1;
+}
+body.site a.site-btn--line,
+body.site a.site-btn--line:hover,
+body.site a.site-btn--line:focus-visible {
   background: transparent;
   color: var(--site-maroon);
 }
-.site-btn--line:hover { background: #f3e4df; }
+body.site a.site-btn--line:hover,
+body.site a.site-btn--line:focus-visible {
+  background: #f3e4df;
+  color: var(--site-maroon);
+}
 
 .band { padding: clamp(3.25rem, 8vw, 6.25rem) 0; }
 .band + .band { border-top: 1px solid var(--site-line); }
