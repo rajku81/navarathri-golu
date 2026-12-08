@@ -100,16 +100,38 @@
 }
 .rp-action svg { display: block; flex: none; }
 .rp-action:hover { transform: translateY(-2px); background: #fff; }
-.rp-action--wa {
+body.site button.rp-action,
+body.site a.rp-action,
+body.site button.rp-action:hover,
+body.site a.rp-action:hover,
+body.site button.rp-action:focus-visible,
+body.site a.rp-action:focus-visible {
+  color: var(--maroon);
+}
+body.site a.rp-action--wa,
+body.site a.rp-action--wa:hover,
+body.site a.rp-action--wa:focus-visible {
   background: #1d6244;
   border-color: #1d6244;
   color: #f7fff8;
 }
-.rp-action--wa:hover { background: #174e37; }
-.rp-action--share {
-  background: linear-gradient(180deg, var(--turmeric), var(--marigold));
+body.site a.rp-action--wa:hover,
+body.site a.rp-action--wa:focus-visible {
+  background: #174e37;
+  color: #f7fff8;
+}
+/* Light gold, not the dark marigold token, so the label stays dark and readable. */
+body.site button.rp-action--share,
+body.site button.rp-action--share:hover,
+body.site button.rp-action--share:focus-visible {
+  background: #e8c56a;
   border-color: transparent;
-  color: var(--night);
+  color: #3c1018;
+}
+body.site button.rp-action--share:hover,
+body.site button.rp-action--share:focus-visible {
+  background: #d9b45a;
+  color: #3c1018;
 }
 .rp-action[hidden] { display: none; }
 
