@@ -181,7 +181,7 @@ body.no-scroll { overflow: hidden; }
 
 /* ---------- section heads ---------- */
 .section-head { text-align: center; padding: 0 var(--gutter); margin-bottom: clamp(28px, 5vw, 56px); }
-.section-head h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(38px, 6vw, 64px); line-height: 1.05; margin: 0; color: var(--maroon); }
+.section-head h1, .section-head h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(38px, 6vw, 64px); line-height: 1.05; margin: 0; color: var(--maroon); }
 .section-head--light h2 { color: var(--turmeric); }
 .section-head--light .eyebrow { color: #f39ac6; }
 .hint { font-family: var(--f-head); font-style: italic; font-size: 19px; margin: .5em 0 0; color: var(--muted); }
