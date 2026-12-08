@@ -17,24 +17,23 @@
 .rp-skip:focus { top: 68px; }
 
 .rp-banner {
-  padding: 104px var(--gutter) 36px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2.5rem var(--gutter) 0.25rem;
   text-align: center;
-  color: #f8eed6;
-  background:
-    radial-gradient(ellipse 70% 80% at 50% 115%, rgba(176, 24, 107, .38), transparent 62%),
-    radial-gradient(ellipse 46% 40% at 50% -10%, rgba(212, 160, 23, .2), transparent 70%),
-    linear-gradient(180deg, var(--night) 0%, #123e44 100%);
+  color: var(--ink);
+  background: transparent;
 }
-.rp-banner .eyebrow { color: var(--turmeric); }
+.rp-banner .eyebrow { color: var(--maroon); }
 .rp-banner h1 {
   margin: 0 auto;
-  max-width: 12em;
+  max-width: 14em;
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: clamp(42px, 10vw, 78px);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  color: #fff8ea;
+  font-weight: 560;
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--maroon);
 }
 .rp-aka {
   display: block;
@@ -45,14 +44,14 @@
   font-size: .38em;
   letter-spacing: 0;
   line-height: 1.2;
-  color: #f6e3ad;
+  color: var(--muted);
 }
 .rp-tamil {
   margin: .4em 0 0;
   font-size: clamp(22px, 4vw, 30px);
   line-height: 1.35;
-  color: #f6e3ad;
-  font-family: var(--f-body), "Tamil Sangam MN", "Noto Serif Tamil", serif;
+  color: var(--muted);
+  font-family: "Noto Sans Tamil", var(--f-body), sans-serif;
 }
 .rp-byline {
   margin: .85em 0 0;
@@ -60,7 +59,7 @@
   font-style: italic;
   font-weight: 500;
   font-size: clamp(18px, 2.4vw, 22px);
-  color: rgba(248, 238, 214, .86);
+  color: var(--muted);
 }
 
 .rp-main {
@@ -236,8 +235,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--night);
-  color: var(--turmeric);
+  background: var(--maroon);
+  color: #fbf7f1;
   font-family: var(--f-head);
   font-weight: 600;
   font-size: 18px;
@@ -354,16 +353,6 @@
   margin: 14px 0 0;
   padding: 0;
 }
-.page-recipe .footer a { color: var(--turmeric); text-decoration: none; }
-.page-recipe .footer .rp-footer-sub { margin-top: 6px; color: rgba(217, 230, 226, .8); }
-
-.page-recipe .topnav__links--short { display: none; }
-@media (max-width: 560px) {
-  .page-recipe .topnav { justify-content: space-between; }
-  .page-recipe .topnav__home { display: block; font-size: 18px; }
-  .page-recipe .topnav__links--full { display: none; }
-  .page-recipe .topnav__links--short { display: flex; gap: 14px; }
-}
 @media (max-width: 380px) {
   .rp-ings li { grid-template-columns: 1fr; gap: 2px; padding: 12px 0; }
   .rp-action { font-size: 16px; padding: 10px 8px; gap: 6px; }
@@ -383,18 +372,18 @@
     gap: 48px;
     align-items: start;
   }
-  .rp-ings { position: sticky; top: 78px; }
-  .rp-banner { padding-top: 128px; padding-bottom: 52px; }
+  .rp-ings { position: sticky; top: 5.75rem; }
 }
 
 @media print {
   @page { margin: 14mm 16mm; }
   .page-recipe { background: #fff; }
-  .page-recipe .topnav,
+  .page-recipe .site-header,
+  .page-recipe .site-footer,
+  .page-recipe .skip,
   .page-recipe .rp-toolbar,
   .page-recipe .rp-more,
-  .page-recipe .rp-skip,
-  .page-recipe .footer { display: none !important; }
+  .page-recipe .rp-skip { display: none !important; }
   .page-recipe .rp-banner {
     background: none !important;
     padding: 0 0 8mm;

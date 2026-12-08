@@ -34,14 +34,15 @@ Raj or Archana can add a post any time of year from **https://app.pagescms.org**
 
 | Folder | What's in it |
 |---|---|
-| `content/blog-2012.json` | Archana's 2012 Navarathri post (landing page), word for word |
+| `content/blog-2012.json` | Archana's 2012 Navarathri post, word for word. Shown on `/golu`. |
 | `content/stories/` | Archana's Golu doll story cards, word for word |
 | `content/years/` | Photo list for each year (the carousel) |
-| `content/posts/` | Year-round blog posts (Markdown, edited in Pages CMS) |
+| `content/posts/` | Year-round stories (Markdown, edited in Pages CMS). Shown on `/stories`. |
 | `content/recipes/` | Raj's recipes. Each file becomes a page at `/recipes/{name}`. `lightroom` is where a Lightroom shared-album link goes later; photo files stay out of the repo. |
 | `media/` | All photos |
-| `public/` | Page design: `index.html`, `styles.css`, `app.js` |
-| `scripts/build.mjs` | Builds the site into `dist/` (Vercel runs this) |
+| `public/golu.html` | The Golu exhibit (dolls, years, Archana’s 2012 note). Built to `/golu`. |
+| `public/` | Shared design: `site.css`, `styles.css`, `app.js` |
+| `scripts/build.mjs` | Builds the site into `dist/` (Vercel runs this). The landing page, `/recipes`, `/stories`, and `/about` are generated here. |
 | `scripts/optimize-images.mjs` | Shrinks uploaded photos (GitHub runs this) |
 | `.pages.yml` | Settings for the phone editor (Pages CMS) |
 

@@ -8,6 +8,8 @@ import path from "node:path";
 import yaml from "js-yaml";
 import { marked } from "marked";
 import { fileURLToPath } from "node:url";
+import { SITE, SHARE_IMAGE, header, footer, documentPage, safeJson } from "./chrome.mjs";
+import { HOME_TITLE, HOME_DESC, HASH_REDIRECT, landingHtml, recipesIndexHtml, aboutHtml, storiesIndexHtml, storyHtml, storyDescription } from "./pages.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -125,9 +127,6 @@ fs.writeFileSync(path.join(dist, "data.js"),
   `window.BLOG=${json(blog)};\nwindow.STORIES=${json(stories)};\nwindow.PHOTOS=${json(photos)};\nwindow.POSTS=${json(posts)};\nwindow.FESTIVAL=${json(festival)};\nwindow.ARCHANA=${json(archana)};\nwindow.RECIPES=${json(recipes)};\nwindow.RECIPES_INTRO=${json(recipesIntro)};\nwindow.TESTIMONIALS=${json(testimonials)};\nwindow.CONCERT=${json(concert)};\nwindow.UPDATE=${json(update && update.show !== false ? (({ asideDraft, ...u }) => u)(update) : null)};\n`);
 
 // ---- recipe pages, robots.txt, sitemap.xml ----
-const SITE = "https://www.goluandsweets.com";
-const SHARE_IMAGE = "/media/2026/img-0082.jpg";
-
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const blurb = (r) => {
   const src = String(r.lead || (r.story && r.story[0]) || r.title).replace(/\s+/g, " ").trim();
@@ -200,56 +199,39 @@ function recipePage(r, all) {
   }).join("");
   const steps = r.steps.map((step, i) => `<li><span class="rp-num">${i + 1}</span><p>${esc(step)}</p></li>`).join("");
   const others = all.filter((o) => o.slug !== r.slug);
-  const headLinks = `
-  <link rel="canonical" href="${url}">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta property="og:title" content="${esc(r.title)}">
-  <meta property="og:description" content="${esc(description)}">
-  <meta property="og:image" content="${esc(image)}">
-  <meta property="og:url" content="${url}">
-  <meta property="og:type" content="article">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(r.title)}">
-  <meta name="twitter:description" content="${esc(description)}">
-  <meta name="twitter:image" content="${esc(image)}">`;
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(r.title)} · Our Golu</title>
-  <meta name="description" content="${esc(description)}">
-  <meta name="author" content="Raj Subramanian">
-  ${headLinks}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Spectral:ital,wght@0,400;0,600;1,400&family=Yeseva+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/recipe.css">
-  <script type="application/ld+json">${json(recipeJsonLd(r, url))}</script>
-</head>
-<body class="page-recipe">
-  <a class="rp-skip" href="#recipe">Skip to recipe</a>
-  <nav class="topnav is-visible" aria-label="Sections">
-    <a href="/" class="topnav__home">Navarathri</a>
-    <div class="topnav__links topnav__links--full">
-      <a href="/#blog">Archana’s Blog</a>
-      <a href="/#golu">Golu Stories</a>
-      <a href="/#recipes" class="is-active">Recipes</a>
-      <a href="/#years">Through the Years</a>
-      <a href="/testimonials">Testimonials</a>
-    </div>
-    <div class="topnav__links topnav__links--short">
-      <a href="/#golu">Golu</a>
-      <a href="/#recipes" class="is-active">Recipes</a>
-      <a href="/testimonials">Testimonials</a>
-    </div>
-  </nav>
+  const shareScript = `<script>
+    (function () {
+      var printBtn = document.getElementById("rpPrint");
+      if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+      var shareBtn = document.getElementById("rpShare");
+      if (!shareBtn || !navigator.share) return;
+      shareBtn.hidden = false;
+      shareBtn.addEventListener("click", function () {
+        navigator.share({
+          title: shareBtn.getAttribute("data-title"),
+          text: shareBtn.getAttribute("data-text"),
+          url: shareBtn.getAttribute("data-url")
+        }).catch(function () {});
+      });
+    })();
+  </script>`;
 
-  <header class="rp-banner">
+  return documentPage({
+    title: `${r.title} · Golu & Sweets`,
+    description,
+    path: `/recipes/${r.slug}`,
+    active: "recipes",
+    recipeSlug: r.slug,
+    bodyClass: "site page-recipe",
+    stylesheets: ["/recipe.css"],
+    jsonLd: json(recipeJsonLd(r, url)),
+    image,
+    extraHead: `<meta name="author" content="Raj Subramanian">`,
+    skipHref: "#recipe",
+    skipLabel: "Skip to recipe",
+    foot: shareScript,
+    body: `<header class="rp-banner">
     <p class="eyebrow">Raj’s sweet kitchen</p>
     <h1>${h1}</h1>
     ${r.titleTamil ? `<p class="rp-tamil" lang="ta">${esc(r.titleTamil)}</p>` : ""}
@@ -290,33 +272,11 @@ function recipePage(r, all) {
     </article>
 
     <nav class="rp-more" aria-label="More recipes">
-      <p><a href="/#recipe-${esc(r.slug)}">On the home page</a> · <a href="/#recipes">All recipes</a></p>
+      <p><a href="/golu#recipe-${esc(r.slug)}">On the Golu page</a> · <a href="/recipes">All recipes</a></p>
       ${others.length ? `<ul class="rp-also">${others.map((o) => `<li><a href="/recipes/${esc(o.slug)}">${esc(shortName(o.title))}</a></li>`).join("")}</ul>` : ""}
     </nav>
-  </main>
-
-  <footer class="footer">
-    <p>Recipes by Raj Subramanian · <a href="/">Navarathri · Our Golu</a></p>
-  </footer>
-  <script>
-    (function () {
-      var printBtn = document.getElementById("rpPrint");
-      if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
-      var shareBtn = document.getElementById("rpShare");
-      if (!shareBtn || !navigator.share) return;
-      shareBtn.hidden = false;
-      shareBtn.addEventListener("click", function () {
-        navigator.share({
-          title: shareBtn.getAttribute("data-title"),
-          text: shareBtn.getAttribute("data-text"),
-          url: shareBtn.getAttribute("data-url")
-        }).catch(function () {});
-      });
-    })();
-  </script>
-</body>
-</html>
-`;
+  </main>`
+  }, all);
 }
 
 for (const r of recipes) {
@@ -325,7 +285,123 @@ for (const r of recipes) {
   fs.writeFileSync(path.join(dir, "index.html"), recipePage(r, recipes));
 }
 
-const urls = ["/", "/testimonials", ...recipes.map((r) => `/recipes/${r.slug}`)];
+function applyChrome(filePath, opts) {
+  let html = fs.readFileSync(filePath, "utf8");
+  if (!html.includes("<!-- SITE_HEADER -->") || !html.includes("<!-- SITE_FOOTER -->")) {
+    throw new Error(`Missing chrome markers in ${filePath}`);
+  }
+  html = html.replace("<!-- SITE_HEADER -->", header(opts, recipes));
+  html = html.replace("<!-- SITE_FOOTER -->", footer(opts, recipes));
+  fs.writeFileSync(filePath, html);
+}
+
+const goluFile = path.join(dist, "golu.html");
+const goluHtml = fs.readFileSync(goluFile, "utf8")
+  .replace("<!-- SITE_HEADER -->", header({ active: "golu", skipHref: "#hero", skipLabel: "Skip to content" }, recipes))
+  .replace("<!-- SITE_FOOTER -->", footer({ active: "golu" }, recipes));
+fs.mkdirSync(path.join(dist, "golu"), { recursive: true });
+fs.writeFileSync(path.join(dist, "golu", "index.html"), goluHtml);
+fs.rmSync(goluFile);
+
+applyChrome(path.join(dist, "testimonials.html"), { active: "testimonials", skipHref: "#main" });
+
+const pageCtx = { recipes, posts, archana, intro: recipesIntro };
+fs.writeFileSync(path.join(dist, "index.html"), documentPage({
+  title: HOME_TITLE,
+  description: HOME_DESC,
+  path: "/",
+  active: "home",
+  extraHead: HASH_REDIRECT,
+  jsonLd: safeJson({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Golu & Sweets",
+    url: SITE + "/",
+    description: HOME_DESC
+  }),
+  body: landingHtml(pageCtx)
+}, recipes));
+
+const recipeNames = recipes.map((r) => r.title.replace(/\s*\([^)]*\)\s*$/, "")).join(", ");
+const recipesDesc = recipeNames
+  ? `Festival sweets from our kitchen: ${recipeNames}.`
+  : "Festival sweets from our kitchen.";
+fs.mkdirSync(path.join(dist, "recipes"), { recursive: true });
+fs.writeFileSync(path.join(dist, "recipes", "index.html"), documentPage({
+  title: "Recipes · Golu & Sweets",
+  description: recipesDesc,
+  path: "/recipes",
+  active: "recipes",
+  jsonLd: safeJson({
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Recipes",
+    itemListElement: recipes.map((r, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: r.title,
+      url: `${SITE}/recipes/${r.slug}`
+    }))
+  }),
+  body: recipesIndexHtml({ recipes, intro: recipesIntro })
+}, recipes));
+
+const aboutDesc = (archana && archana.paragraphs && archana.paragraphs[0]) || "Navarathri and Golu in our home in Columbus, Indiana, since 2005.";
+fs.mkdirSync(path.join(dist, "about"), { recursive: true });
+fs.writeFileSync(path.join(dist, "about", "index.html"), documentPage({
+  title: "About · Golu & Sweets",
+  description: aboutDesc,
+  path: "/about",
+  active: "about",
+  body: aboutHtml(archana)
+}, recipes));
+
+const storiesDesc = posts.length
+  ? `Stories from our house. Latest: ${posts[0].title}.`
+  : "Stories from our house, through the year. The first one is on its way.";
+fs.mkdirSync(path.join(dist, "stories"), { recursive: true });
+fs.writeFileSync(path.join(dist, "stories", "index.html"), documentPage({
+  title: "Stories · Golu & Sweets",
+  description: storiesDesc,
+  path: "/stories",
+  active: "stories",
+  body: storiesIndexHtml(posts)
+}, recipes));
+
+for (const post of posts) {
+  const dir = path.join(dist, "stories", post.slug);
+  fs.mkdirSync(dir, { recursive: true });
+  const description = storyDescription(post) || post.title;
+  const image = post.cover ? ( /^https?:\/\//i.test(post.cover) ? post.cover : SITE + (post.cover.startsWith("/") ? post.cover : `/${post.cover}`) ) : undefined;
+  fs.writeFileSync(path.join(dir, "index.html"), documentPage({
+    title: `${post.title} · Golu & Sweets`,
+    description,
+    path: `/stories/${post.slug}`,
+    active: "stories",
+    image,
+    jsonLd: safeJson({
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      datePublished: post.date || undefined,
+      author: post.author ? { "@type": "Person", name: post.author } : undefined,
+      image: image || (SITE + "/media/2026/img-0082.jpg"),
+      url: `${SITE}/stories/${post.slug}`
+    }),
+    body: storyHtml(post)
+  }, recipes));
+}
+
+const urls = [
+  "/",
+  "/golu",
+  "/recipes",
+  ...recipes.map((r) => `/recipes/${r.slug}`),
+  "/stories",
+  ...posts.map((p) => `/stories/${p.slug}`),
+  "/about",
+  "/testimonials"
+];
 fs.writeFileSync(path.join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 
