@@ -7,9 +7,23 @@ export const HOME_DESC = "South Indian festival sweets and the Navarathri golu w
 export const HASH_REDIRECT = `<script>
 (function () {
   var h = location.hash;
-  if (/^#(update|concert|blog|archana|posts|golu|recipes|years|kind-words|hero)\\b/.test(h) || /^#(recipe-|story\\/|post\\/|goddess-|day)/.test(h)) {
-    location.replace("/golu" + h);
-  }
+  var go = {
+    "#blog": "/blog/2012",
+    "#archana": "/about",
+    "#update": "/golu/2026-update",
+    "#concert": "/golu/music-night",
+    "#kind-words": "/testimonials",
+    "#posts": "/stories",
+    "#years": "/golu",
+    "#golu": "/golu",
+    "#recipes": "/recipes",
+    "#hero": "/"
+  };
+  if (go[h]) { location.replace(go[h]); return; }
+  var recipe = h.match(/^#recipe-([\\w-]+)$/);
+  if (recipe) { location.replace("/recipes/" + recipe[1]); return; }
+  var story = h.match(/^#(story|post)\\/([\\w-]+)/);
+  if (story) location.replace("/stories/" + story[2]);
 })();
 </script>`;
 
@@ -96,7 +110,7 @@ function storyCard(p, feature) {
   </li>`;
 }
 
-export function landingHtml({ recipes, posts, archana }) {
+export function landingHtml({ recipes, posts, archana, carousel = "", thisYear = "", dollStories = [] }) {
   const featured = recipes.slice(0, 4);
   const cards = featured.map(recipeCard).join("");
   const paras = (archana && archana.paragraphs) || [];
@@ -106,31 +120,19 @@ export function landingHtml({ recipes, posts, archana }) {
         <img src="${esc(archana.photo)}" alt="${esc(archana.photoAlt || "Archana")}" width="800" height="1000" loading="lazy">
       </figure>`
     : "";
-  const stories = posts.length
-    ? `<ul class="story-list">${posts.slice(0, 3).map((p, i) => storyCard(p, i === 0 && posts.length > 1)).join("")}</ul>
-       <p class="more-links"><a href="/stories">All stories</a></p>`
-    : `<div class="soon">
-        <p class="eyebrow">Coming soon</p>
-        <p>Archana and Raj will post notes here through the year — a kitchen story, a visit, a memory that isn’t only Navarathri. Nothing is up yet.</p>
-        <p class="more-links"><a href="/golu">The golu is here in the meantime</a></p>
-      </div>`;
+  const preview = dollStories.slice(0, 4).map((s) => {
+    const img = s.doll || s.card;
+    return `<li><a class="recipe-card" href="/stories/${esc(s.slug)}">${img ? `<img class="recipe-card__photo" src="${esc(img)}" alt="">` : ""}<h3 class="recipe-card__title">${esc(s.title)}</h3><span class="recipe-card__go">Read the story</span></a></li>`;
+  }).join("");
+  const notes = posts.length
+    ? `<ul class="story-list">${posts.slice(0, 3).map((p, i) => storyCard(p, i === 0 && posts.length > 1)).join("")}</ul>`
+    : "";
+  const stories = `${preview ? `<ul class="recipe-grid">${preview}</ul>` : ""}${notes}<p class="more-links"><a href="/stories">All stories</a></p>`;
 
   return `<main id="main">
-  <section class="hero wrap wrap--wide" aria-labelledby="home-title">
-    <figure class="hero__photo">
-      <img src="/media/2026/img-0082.jpg" width="1350" height="1800" alt="A woman in a maroon and ivory silk saree stands before the family’s Navarathri golu, dolls arranged in rows on lighted white steps." fetchpriority="high">
-      <figcaption class="hero__caption">Our golu, Navarathri 2026</figcaption>
-    </figure>
-    <div class="hero__copy">
-      <p class="eyebrow">Columbus, Indiana · since 2005</p>
-      <h1 id="home-title">Festival sweets, and a golu full of stories.</h1>
-      <p class="hero__lede">South Indian festival sweets from our kitchen, and the Navarathri golu we have dressed, photographed, and remembered at home since 2005.</p>
-      <div class="hero__actions">
-        <a class="site-btn site-btn--solid" href="/recipes">Recipes</a>
-        <a class="site-btn site-btn--line" href="/golu">Golu</a>
-      </div>
-    </div>
-  </section>
+  ${carousel}
+
+  ${thisYear}
 
   <section class="band" aria-labelledby="sweets-title">
     <div class="wrap">
@@ -165,8 +167,8 @@ export function landingHtml({ recipes, posts, archana }) {
     <div class="wrap">
       <div class="section-intro">
         <p class="eyebrow">Stories</p>
-        <h2 id="stories-title">From the rest of the year</h2>
-        ${posts.length ? `<p>Notes from the house, not only from the nine nights.</p>` : ""}
+        <h2 id="stories-title">Doll stories</h2>
+        <p>Eight stories Archana wrote for the dolls on the steps.</p>
       </div>
       ${stories}
     </div>
