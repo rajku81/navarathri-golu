@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photos · Golu &amp; Sweets</title>
+  <meta name="description" content="Photographs of our Navarathri golu in Columbus, Indiana, from 2005 on.">
+  <link rel="canonical" href="https://www.goluandsweets.com/photos">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:title" content="Photos · Golu &amp; Sweets">
+  <meta property="og:description" content="Photographs of our Navarathri golu in Columbus, Indiana, from 2005 on.">
+  <meta property="og:image" content="https://www.goluandsweets.com/media/2026/img-0082.jpg">
+  <meta property="og:url" content="https://www.goluandsweets.com/photos">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Photos · Golu &amp; Sweets">
+  <meta name="twitter:description" content="Photographs of our Navarathri golu in Columbus, Indiana, from 2005 on.">
+  <meta name="twitter:image" content="https://www.goluandsweets.com/media/2026/img-0082.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Noto+Sans+Tamil:wght@500;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Spectral:ital,wght@0,400;0,600;1,400&family=Yeseva+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body class="page-photos">
+
+  <!-- SITE_HEADER -->
+
+  <main id="main">
+    <section class="years" id="years" aria-labelledby="yearsTitle">
+      <div class="section-head">
+        <p class="eyebrow">Since 2005</p>
+        <h1 id="yearsTitle">Through the Years</h1>
+      </div>
+      <!-- LIGHTROOM -->
+      <div class="timeline" id="timeline" role="tablist" aria-label="Year"></div>
+      <div class="gallery" id="gallery" role="tabpanel"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden>
+    <button class="icon-btn lightbox__close" id="lbClose" aria-label="Close">✕</button>
+    <button class="icon-btn lightbox__prev" id="lbPrev" aria-label="Previous photo">‹</button>
+    <figure class="lightbox__fig">
+      <img id="lbImg" alt="">
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button class="icon-btn lightbox__next" id="lbNext" aria-label="Next photo">›</button>
+  </div>
+
+  <!-- SITE_FOOTER -->
+
+  <script src="/data.js"></script>
+  <script src="/photos.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

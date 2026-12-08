@@ -302,6 +302,16 @@ content:
       - name: signature
         type: string
 
+  - name: photosAlbum
+    label: Photos — Lightroom album
+    type: file
+    path: content/photos.json
+    format: json
+    fields:
+      - name: lightroom
+        label: Lightroom shared-album URL (leave empty until the album is ready — paste the link here later)
+        type: string
+
   - name: testimonials
     label: Testimonials
     type: collection

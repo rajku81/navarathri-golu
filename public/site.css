@@ -237,7 +237,7 @@ body.site :focus-visible {
   .site-nav__list {
     display: flex;
     align-items: center;
-    gap: 0.35rem 1.35rem;
+    gap: 0.2rem 0.85rem;
   }
   .site-nav__list > li > a,
   .sub-row > a {
@@ -706,22 +706,22 @@ body.site a.site-btn--line:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .sub-toggle svg { transition: none; }
-  .carousel__track { transition: none; }
+  [data-carousel] .carousel__track { transition: none; }
 }
 
-/* ---------- carousel ---------- */
-.carousel { padding: clamp(1rem, 3vw, 2rem) 0 0.5rem; outline: none; }
-.carousel__frame { position: relative; }
-.carousel__viewport { overflow: hidden; touch-action: pan-y; }
-.carousel__track { display: flex; width: 100%; transition: transform .55s ease; }
-.carousel__slide {
+/* ---------- home carousel (scoped so the Photos year gallery keeps its own styles) ---------- */
+[data-carousel] { padding: clamp(1rem, 3vw, 2rem) 0 0.5rem; outline: none; }
+[data-carousel] .carousel__frame { position: relative; }
+[data-carousel] .carousel__viewport { overflow: hidden; touch-action: pan-y; }
+[data-carousel] .carousel__track { display: flex; width: 100%; transition: transform .55s ease; }
+[data-carousel] .carousel__slide {
   flex: 0 0 100%;
   display: grid;
   gap: 1rem;
   min-width: 0;
 }
-.carousel__photo { margin: 0; }
-.carousel__photo img {
+[data-carousel] .carousel__photo { margin: 0; }
+[data-carousel] .carousel__photo img {
   width: 100%;
   aspect-ratio: 16 / 11;
   max-height: 38vh;
@@ -729,8 +729,8 @@ body.site a.site-btn--line:focus-visible {
   object-position: center 18%;
   background: #e7dccb;
 }
-.carousel__copy h1,
-.carousel__copy h2 {
+[data-carousel] .carousel__copy h1,
+[data-carousel] .carousel__copy h2 {
   margin: 0;
   font-family: var(--site-serif);
   font-size: clamp(2rem, 5vw, 3.4rem);
@@ -738,8 +738,8 @@ body.site a.site-btn--line:focus-visible {
   letter-spacing: -0.02em;
   color: var(--site-deep);
 }
-.carousel__copy p { margin: 0.85rem 0 0; max-width: 38ch; }
-.carousel__arrow {
+[data-carousel] .carousel__copy p { margin: 0.85rem 0 0; max-width: 38ch; }
+[data-carousel] .carousel__arrow {
   position: absolute;
   top: 6.5rem;
   z-index: 2;
@@ -753,17 +753,17 @@ body.site a.site-btn--line:focus-visible {
   line-height: 1;
   cursor: pointer;
 }
-.carousel__prev { left: 0.4rem; }
-.carousel__next { right: 0.4rem; }
-.carousel__bar {
+[data-carousel] .carousel__prev { left: 0.4rem; }
+[data-carousel] .carousel__next { right: 0.4rem; }
+[data-carousel] .carousel__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   margin-top: 0.85rem;
 }
-.carousel__dots { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.carousel__dot {
+[data-carousel] .carousel__dots { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+[data-carousel] .carousel__dot {
   width: 44px;
   height: 44px;
   border: 0;
@@ -772,7 +772,7 @@ body.site a.site-btn--line:focus-visible {
   cursor: pointer;
   position: relative;
 }
-.carousel__dot::after {
+[data-carousel] .carousel__dot::after {
   content: "";
   width: 9px;
   height: 9px;
@@ -781,8 +781,8 @@ body.site a.site-btn--line:focus-visible {
   display: block;
   margin: auto;
 }
-.carousel__dot[aria-selected="true"]::after { background: var(--site-maroon); }
-.carousel__pause {
+[data-carousel] .carousel__dot[aria-selected="true"]::after { background: var(--site-maroon); }
+[data-carousel] .carousel__pause {
   min-height: 44px;
   padding: 0 0.9rem;
   border-radius: 999px;
@@ -792,16 +792,16 @@ body.site a.site-btn--line:focus-visible {
   font: 600 0.95rem var(--site-sans);
   cursor: pointer;
 }
-.carousel__pause[hidden] { display: none; }
+[data-carousel] .carousel__pause[hidden] { display: none; }
 
 @media (min-width: 860px) {
-  .carousel__slide {
+  [data-carousel] .carousel__slide {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: clamp(1.5rem, 4vw, 3.5rem);
     align-items: center;
   }
-  .carousel__photo img { aspect-ratio: 3 / 4; max-height: min(72vh, 640px); }
-  .carousel__arrow { top: 50%; transform: translateY(-50%); }
+  [data-carousel] .carousel__photo img { aspect-ratio: 3 / 4; max-height: min(72vh, 640px); }
+  [data-carousel] .carousel__arrow { top: 50%; transform: translateY(-50%); }
 }
 
 /* ---------- golu years, photos, stories ---------- */
@@ -876,7 +876,7 @@ body.site a.site-btn--line:focus-visible {
 .page-head .eyebrow a { color: inherit; text-decoration: none; }
 .page-head .eyebrow a:hover { text-decoration: underline; }
 
-.lightbox {
+dialog.lightbox {
   width: min(960px, calc(100% - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
   border: 0;
@@ -884,11 +884,11 @@ body.site a.site-btn--line:focus-visible {
   background: var(--site-ivory);
   color: var(--site-ink);
 }
-.lightbox::backdrop { background: rgba(36, 22, 18, .72); }
-.lightbox__fig { margin: 0; }
-.lightbox__fig img { width: 100%; max-height: calc(100dvh - 8rem); object-fit: contain; margin: 0 auto; }
-.lightbox__fig figcaption { margin-top: 0.5rem; text-align: center; color: var(--site-muted); }
-.lightbox__close, .lightbox__nav {
+dialog.lightbox::backdrop { background: rgba(36, 22, 18, .72); }
+dialog.lightbox .lightbox__fig { margin: 0; }
+dialog.lightbox .lightbox__fig img { width: 100%; max-height: calc(100dvh - 8rem); object-fit: contain; margin: 0 auto; }
+dialog.lightbox .lightbox__fig figcaption { margin-top: 0.5rem; text-align: center; color: var(--site-muted); }
+dialog.lightbox .lightbox__close, dialog.lightbox .lightbox__nav {
   min-width: 44px;
   min-height: 44px;
   border: 1px solid var(--site-line);
@@ -896,10 +896,10 @@ body.site a.site-btn--line:focus-visible {
   color: var(--site-maroon);
   cursor: pointer;
 }
-.lightbox__close { position: absolute; top: 0.4rem; right: 0.4rem; }
-.lightbox__nav { position: absolute; top: 45%; font-size: 1.6rem; }
-.lightbox__prev { left: 0.4rem; }
-.lightbox__next { right: 0.4rem; }
+dialog.lightbox .lightbox__close { position: absolute; top: 0.4rem; right: 0.4rem; }
+dialog.lightbox .lightbox__nav { position: absolute; top: 45%; font-size: 1.6rem; }
+dialog.lightbox .lightbox__prev { left: 0.4rem; }
+dialog.lightbox .lightbox__next { right: 0.4rem; }
 
 @media (min-width: 720px) {
   .year-grid { grid-template-columns: 1fr 1fr 1fr; }

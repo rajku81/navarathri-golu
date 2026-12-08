@@ -29,6 +29,7 @@ function mark(active, name, recipeSlug) {
 const NAV = [
   ["home", "/", "Home"],
   ["golu", "/golu", "Golu"],
+  ["photos", "/photos", "Photos"],
   ["recipes", "/recipes", "Recipes"],
   ["stories", "/stories", "Stories"],
   ["testimonials", "/testimonials", "Testimonials"],

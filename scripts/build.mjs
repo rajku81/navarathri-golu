@@ -301,6 +301,17 @@ if (fs.existsSync(copiedGolu)) fs.rmSync(copiedGolu);
 
 applyChrome(path.join(dist, "testimonials.html"), { active: "testimonials", skipHref: "#main" });
 
+const photoAlbum = fs.existsSync(path.join(root, "content/photos.json")) ? JSON.parse(read("content/photos.json")) : {};
+const photoAlbumUrl = typeof photoAlbum.lightroom === "string" && /^https?:\/\//i.test(photoAlbum.lightroom.trim()) ? photoAlbum.lightroom.trim() : "";
+applyChrome(path.join(dist, "photos.html"), { active: "photos", skipHref: "#years" });
+const photosPagePath = path.join(dist, "photos.html");
+fs.writeFileSync(photosPagePath, fs.readFileSync(photosPagePath, "utf8").replace(
+  "<!-- LIGHTROOM -->",
+  photoAlbumUrl
+    ? `<p class="hint"><a href="${esc(photoAlbumUrl)}">Photographs in the Lightroom album</a></p>`
+    : "<!-- lightroom: paste a shared-album URL into the lightroom field of content/photos.json. The year gallery stays as it is. -->"
+));
+
 const years = Object.keys(photos).sort((a, b) => Number(b) - Number(a)).map((year) => ({ year, photos: photos[year] }));
 const slides = homeSlides({ archana, blog, update, concert, posts });
 const pageCtx = {
@@ -499,6 +510,7 @@ for (const post of posts) {
 const urls = [
   "/",
   "/golu",
+  "/photos",
   ...years.map((y) => `/golu/${y.year}`),
   "/golu/2026-update",
   "/golu/music-night",

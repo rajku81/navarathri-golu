@@ -176,6 +176,7 @@ export function goluIndexHtml({ years, festival }) {
       <a href="/blog/2012">Archana’s 2012 Navarathri note</a>
       <a href="/golu/2026-update">2026 Golu note</a>
       <a href="/golu/music-night">Music night</a>
+      <a href="/photos">Photographs</a>
       <a href="/stories">Doll stories</a>
     </nav>
   </div>
